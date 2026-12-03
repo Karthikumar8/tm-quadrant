@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Time Management Quadrant — Shareable Dynamic Matrix</title>
+<script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
+<style>
+  @page {
+    size: 297mm 210mm;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    background: #EFF3F9;
+    color: #0F172A;
+    min-height: 100vh;
+  }
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 16px 20px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Header Bar */
+  .top-bar {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  }
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    flex: 1 1 420px;
+  }
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(52, 211, 153, 0.48);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #D1FAE5;
+    letter-spacing: 0.25px;
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+    animation: pulseLive 2s infinite;
+    flex-shrink: 0;
+  }
+  .live-dot.local-only {
+    background: #F59E0B;
+    animation: none;
+    box-shadow: none;
+  }
+  @keyframes pulseLive {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+  }
+  .title-block p {
+    margin: 0;
+    font-size: 11px;
+    color: #CBD5E1;
+  }
+  .hdr-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+  }
+  .author-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.3px solid rgba(250, 204, 21, 0.62);
+    color: #FDE68A;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.45px;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  }
+  .count-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .cpill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .cp-total { background: #334155; color: #F8FAFC; }
+  .cp-q1 { background: #DC2626; color: #FFFFFF; border-color: #FCA5A5; }
+  .cp-q2 { background: #2563EB; color: #FFFFFF; border-color: #93C5FD; }
+  .cp-q3 { background: #D97706; color: #FFFFFF; border-color: #FCD34D; }
+  .cp-q4 { background: #475569; color: #FFFFFF; border-color: #CBD5E1; }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .tbtn {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #1E293B;
+    color: #F8FAFC;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .tbtn:hover { background: #334155; }
+  .tbtn-primary { background: #2563EB; border-color: #60A5FA; }
+  .tbtn-primary:hover { background: #1D4ED8; }
+  .tbtn-danger { background: #7F1D1D; border-color: #FCA5A5; }
+  .tbtn-danger:hover { background: #991B1B; }
+
+  /* Matrix Grid */
+  .matrix-wrap {
+    display: grid;
+    grid-template-columns: 34px 1fr 1fr;
+    grid-template-rows: 32px auto auto;
+    gap: 9px;
+  }
+  .corner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .col-hdr {
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .col-urgent { background: #FEE2E2; color: #991B1B; border: 1.5px solid #FCA5A5; }
+  .col-not-urgent { background: #DBEAFE; color: #1E40AF; border: 1.5px solid #93C5FD; }
+
+  .row-hdr {
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .row-imp { background: #E0E7FF; color: #1E3A8A; border: 1.5px solid #A5B4FC; }
+  .row-not-imp { background: #E2E8F0; color: #334155; border: 1.5px solid #CBD5E1; }
+
+  /* Quadrant Containers */
+  .quad {
+    border-radius: 10px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 238px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    transition: box-shadow 0.15s ease, transform 0.12s ease;
+  }
+  .quad.drag-over {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45), 0 6px 16px rgba(15, 23, 42, 0.12);
+    transform: scale(1.004);
+  }
+  .q1 { background: #FFF5F5; border: 2px solid #DC2626; }
+  .q2 { background: #F0F7FF; border: 2px solid #2563EB; }
+  .q3 { background: #FFFBEB; border: 2px solid #D97706; }
+  .q4 { background: #F8FAFC; border: 2px solid #64748B; }
+
+  .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+    border-bottom: 1.5px solid rgba(15, 23, 42, 0.10);
+  }
+  .q-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .q1 .q-title { color: #991B1B; }
+  .q2 .q-title { color: #1E3A8A; }
+  .q3 .q-title { color: #92400E; }
+  .q4 .q-title { color: #334155; }
+
+  .q-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #FFFFFF;
+  }
+  .t-q1 { background: #DC2626; }
+  .t-q2 { background: #2563EB; }
+  .t-q3 { background: #D97706; }
+  .t-q4 { background: #475569; }
+  .q-sub { font-size: 10.5px; font-weight: 600; color: #475569; }
+
+  /* Task List & Cards */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1 1 auto;
+    min-height: 92px;
+  }
+  .task-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 7px;
+    padding: 7px 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: grab;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .task-card:active { cursor: grabbing; }
+  .task-card.dragging { opacity: 0.45; }
+  .q1 .task-card { border-left: 4px solid #DC2626; }
+  .q2 .task-card { border-left: 4px solid #2563EB; }
+  .q3 .task-card { border-left: 4px solid #D97706; }
+  .q4 .task-card { border-left: 4px solid #64748B; }
+
+  .drag-handle {
+    color: #94A3B8;
+    font-size: 12px;
+    user-select: none;
+    line-height: 1;
+  }
+  .done-cb {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    accent-color: #16A34A;
+    flex-shrink: 0;
+  }
+  .task-num {
+    flex: 0 0 auto;
+    min-width: 28px;
+    height: 21px;
+    padding: 0 6px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  .b-q1 { background: #B91C1C; }
+  .b-q2 { background: #1D4ED8; }
+  .b-q3 { background: #B45309; }
+  .b-q4 { background: #475569; }
+
+  .task-input {
+    flex: 1 1 auto;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0F172A;
+    min-width: 0;
+  }
+  .task-input::placeholder {
+    color: #94A3B8;
+    font-weight: 500;
+  }
+  .task-input:hover { border-color: #CBD5E1; background: #FFFFFF; }
+  .task-input:focus { outline: none; border-color: #2563EB; background: #FFFFFF; }
+  .task-card.done .task-input {
+    text-decoration: line-through;
+    color: #94A3B8;
+  }
+
+  .card-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .move-select {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 5px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #1E293B;
+    cursor: pointer;
+  }
+  .del-btn {
+    border: none;
+    background: #FEE2E2;
+    color: #B91C1C;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .del-btn:hover { background: #FCA5A5; }
+
+  .empty-state {
+    flex: 1 1 auto;
+    border: 1.5px dashed #CBD5E1;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.58);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* Add Row */
+  .add-form {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(15, 23, 42, 0.14);
+    display: flex;
+    gap: 6px;
+  }
+  .add-input {
+    flex: 1 1 auto;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-family: inherit;
+    font-size: 11.5px;
+    background: #FFFFFF;
+  }
+  .add-input:focus { outline: none; border-color: #2563EB; }
+  .add-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: #0F172A;
+    cursor: pointer;
+  }
+  .add-btn:hover { background: #1E293B; }
+
+  .footer-strip {
+    background: #FFFFFF;
+    border: 1.2px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 10.5px;
+    color: #334155;
+    font-weight: 600;
+    flex-wrap: wrap;
+  }
+  .status-msg { color: #059669; font-weight: 700; }
+
+  /* Print cleanly as single-page A4 Landscape PDF */
+  @media print {
+    html, body {
+      width: 297mm;
+      height: 210mm;
+      background: #EFF3F9;
+      overflow: hidden;
+    }
+    .page {
+      max-width: none;
+      width: 297mm;
+      height: 210mm;
+      padding: 8mm 10mm 7mm 10mm;
+      gap: 7px;
+      justify-content: space-between;
+    }
+    .top-bar { padding: 8px 14px; }
+    .live-badge, .toolbar, .add-form, .card-actions, .drag-handle, #statusMsg { display: none !important; }
+    .author-badge { display: inline-block !important; }
+    .matrix-wrap {
+      flex: 1 1 auto;
+      grid-template-rows: 28px minmax(0, 1.0fr) minmax(0, 1.0fr);
+      gap: 7px;
+    }
+    .quad { min-height: 0; padding: 9px 11px; overflow: hidden; }
+    .task-card { padding: 6px 8px; }
+    .task-input { padding: 2px 5px; font-size: 11px; }
+    .footer-strip { padding: 5px 12px; font-size: 9.2px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="top-bar">
+      <div class="title-block">
+        <div class="live-badge" id="activeUsersBadge" title="Connecting to live active-users tracker...">
+          <span class="live-dot" id="liveDot"></span>
+          <span>Active Users: <strong id="activeUsersCount">1</strong></span>
+        </div>
+        <h1>Time Management Quadrant &mdash; Dynamic Priority Matrix</h1>
+        <p>Click any blank card to type tasks, drag &amp; drop across quadrants, add/remove cards, and export a clean A4 Landscape PDF anytime.</p>
+      </div>
+      <div class="hdr-right">
+        <div class="author-badge">Created By KARTHIKUMAR</div>
+        <div class="count-pills" id="countPills"></div>
+        <div class="toolbar">
+          <button class="tbtn tbtn-primary" onclick="window.print()">Export / Save as PDF</button>
+          <button class="tbtn" onclick="exportJson()">Export JSON</button>
+          <button class="tbtn" onclick="document.getElementById('importFile').click()">Import JSON</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJson(event)"/>
+          <button class="tbtn tbtn-danger" onclick="resetDefaults()">Reset Blank Template</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="matrix-wrap">
+      <div class="corner">Matrix</div>
+      <div class="col-hdr col-urgent">&#9650; Urgent (Immediate Action)</div>
+      <div class="col-hdr col-not-urgent">&#9679; Not Urgent (Planned Window)</div>
+
+      <div class="row-hdr row-imp">Important</div>
+      <div class="quad q1" data-quad="Q1" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <div class="q-head">
+          <div class="q-title"><span class="q-tag t-q1">Q1 &bull; Do First</span> Urgent &amp; Important</div>
+          <div class="q-sub" id="sub-Q1">0 Filled &bull; 3 Cards</div>
+        </div>
+        <div class="task-list" id="list-Q1"></div>
+        <form class="add-form" onsubmit="addTask(event, 'Q1')">
+          <input class="add-input" id="add-Q1" type="text" placeholder="Add new Q1 task card..."/>
+          <button class="add-btn" type="submit">+ Add</button>
+        </form>
+      </div>
+
+      <div class="quad q2" data-quad="Q2" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <div class="q-head">
+          <div class="q-title"><span class="q-tag t-q2">Q2 &bull; Schedule</span> Not Urgent &amp; Important</div>
+          <div class="q-sub" id="sub-Q2">0 Filled &bull; 3 Cards</div>
+        </div>
+        <div class="task-list" id="list-Q2"></div>
+        <form class="add-form" onsubmit="addTask(event, 'Q2')">
+          <input class="add-input" id="add-Q2" type="text" placeholder="Add new Q2 task card..."/>
+          <button class="add-btn" type="submit">+ Add</button>
+        </form>
+      </div>
+
+      <div class="row-hdr row-not-imp">Not Important</div>
+      <div class="quad q3" data-quad="Q3" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <div class="q-head">
+          <div class="q-title"><span class="q-tag t-q3">Q3 &bull; Delegate</span> Urgent &amp; Not Important</div>
+          <div class="q-sub" id="sub-Q3">0 Filled &bull; 3 Cards</div>
+        </div>
+        <div class="task-list" id="list-Q3"></div>
+        <form class="add-form" onsubmit="addTask(event, 'Q3')">
+          <input class="add-input" id="add-Q3" type="text" placeholder="Add new Q3 task card..."/>
+          <button class="add-btn" type="submit">+ Add</button>
+        </form>
+      </div>
+
+      <div class="quad q4" data-quad="Q4" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <div class="q-head">
+          <div class="q-title"><span class="q-tag t-q4">Q4 &bull; Defer</span> Not Urgent &amp; Not Important</div>
+          <div class="q-sub" id="sub-Q4">0 Filled &bull; 3 Cards</div>
+        </div>
+        <div class="task-list" id="list-Q4"></div>
+        <form class="add-form" onsubmit="addTask(event, 'Q4')">
+          <input class="add-input" id="add-Q4" type="text" placeholder="Add new Q4 task card..."/>
+          <button class="add-btn" type="submit">+ Add</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer-strip">
+      <span>Auto-saved privately in your own browser. Fill cards in any quadrant, drag between Q1&ndash;Q4, or click <strong>Export / Save as PDF</strong>.</span>
+      <span class="status-msg" id="statusMsg">Ready</span>
+    </div>
+  </div>
+
+<script>
+// --- 1. Blank Shareable Task Matrix State ---
+const STORAGE_KEY = "tm_quadrant_shareable_v2";
+const DEFAULT_TASKS = [
+  { id: 1, quad: "Q1", text: "", done: false },
+  { id: 2, quad: "Q1", text: "", done: false },
+  { id: 3, quad: "Q1", text: "", done: false },
+  { id: 4, quad: "Q2", text: "", done: false },
+  { id: 5, quad: "Q2", text: "", done: false },
+  { id: 6, quad: "Q2", text: "", done: false },
+  { id: 7, quad: "Q3", text: "", done: false },
+  { id: 8, quad: "Q3", text: "", done: false },
+  { id: 9, quad: "Q3", text: "", done: false },
+  { id: 10, quad: "Q4", text: "", done: false },
+  { id: 11, quad: "Q4", text: "", done: false },
+  { id: 12, quad: "Q4", text: "", done: false },
+];
+
+let tasks = loadTasks();
+let dragId = null;
+
+function loadTasks() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (_) {}
+  return DEFAULT_TASKS.map(t => ({ ...t }));
+}
+
+function saveTasks(msg) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (_) {}
+  if (msg) {
+    const el = document.getElementById("statusMsg");
+    if (el) el.textContent = msg;
+  }
+}
+
+function badgeClass(q) {
+  return q === "Q1" ? "b-q1" : q === "Q2" ? "b-q2" : q === "Q3" ? "b-q3" : "b-q4";
+}
+
+function updateCounts() {
+  const filled = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+  const totalCards = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+
+  tasks.forEach(t => {
+    if (totalCards[t.quad] !== undefined) {
+      totalCards[t.quad]++;
+      if (String(t.text || "").trim().length > 0) filled[t.quad]++;
+    }
+  });
+
+  const filledAll = filled.Q1 + filled.Q2 + filled.Q3 + filled.Q4;
+  document.getElementById("countPills").innerHTML =
+    `<span class="cpill cp-total">Tasks: ${filledAll}</span>` +
+    `<span class="cpill cp-q1">Q1 Do First: ${filled.Q1}</span>` +
+    `<span class="cpill cp-q2">Q2 Schedule: ${filled.Q2}</span>` +
+    `<span class="cpill cp-q3">Q3 Delegate: ${filled.Q3}</span>` +
+    `<span class="cpill cp-q4">Q4 Defer: ${filled.Q4}</span>`;
+
+  ["Q1", "Q2", "Q3", "Q4"].forEach(q => {
+    const cCount = totalCards[q];
+    const fCount = filled[q];
+    const subEl = document.getElementById(`sub-${q}`);
+    if (!subEl) return;
+    if (cCount > 0 && fCount === cCount) {
+      subEl.textContent = `${fCount} ${fCount === 1 ? "Task" : "Tasks"}`;
+    } else {
+      subEl.textContent = `${fCount} Filled \u2022 ${cCount} ${cCount === 1 ? "Card" : "Cards"}`;
+    }
+  });
+}
+
+function render() {
+  updateCounts();
+
+  ["Q1", "Q2", "Q3", "Q4"].forEach(q => {
+    const listEl = document.getElementById(`list-${q}`);
+    const qTasks = tasks.filter(t => t.quad === q);
+
+    if (qTasks.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">Drop a card here or add a new card below.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    qTasks.forEach(t => {
+      const card = document.createElement("div");
+      card.className = "task-card" + (t.done ? " done" : "");
+      card.draggable = true;
+      card.dataset.id = t.id;
+      card.addEventListener("dragstart", (ev) => {
+        dragId = t.id;
+        card.classList.add("dragging");
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", String(t.id));
+      });
+      card.addEventListener("dragend", () => {
+        dragId = null;
+        card.classList.remove("dragging");
+        document.querySelectorAll(".quad.drag-over").forEach(el => el.classList.remove("drag-over"));
+      });
+
+      const handle = document.createElement("span");
+      handle.className = "drag-handle";
+      handle.textContent = "\u2261";
+      handle.title = "Drag card to another quadrant";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "done-cb";
+      cb.checked = !!t.done;
+      cb.title = "Mark completed";
+      cb.addEventListener("change", () => {
+        t.done = cb.checked;
+        saveTasks(`Updated #${t.id}`);
+        render();
+      });
+
+      const num = document.createElement("span");
+      num.className = `task-num ${badgeClass(q)}`;
+      num.textContent = `#${t.id}`;
+
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "task-input";
+      inp.value = t.text || "";
+      inp.placeholder = "Type your task here...";
+      inp.addEventListener("input", () => {
+        t.text = inp.value;
+        saveTasks(`Saved #${t.id}`);
+        updateCounts();
+      });
+      inp.addEventListener("change", () => {
+        t.text = inp.value.trim();
+        inp.value = t.text;
+        saveTasks(`Saved #${t.id}`);
+        updateCounts();
+      });
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const sel = document.createElement("select");
+      sel.className = "move-select";
+      sel.title = "Move to quadrant";
+      ["Q1", "Q2", "Q3", "Q4"].forEach(optQ => {
+        const opt = document.createElement("option");
+        opt.value = optQ;
+        opt.textContent = optQ;
+        if (optQ === t.quad) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => moveTask(t.id, sel.value));
+
+      const del = document.createElement("button");
+      del.className = "del-btn";
+      del.type = "button";
+      del.textContent = "\u00d7";
+      del.title = "Remove card";
+      del.addEventListener("click", () => removeTask(t.id));
+
+      actions.appendChild(sel);
+      actions.appendChild(del);
+      card.append(handle, cb, num, inp, actions);
+      listEl.appendChild(card);
+    });
+  });
+}
+
+function addTask(ev, quad) {
+  ev.preventDefault();
+  const inp = document.getElementById(`add-${quad}`);
+  const txt = inp.value.trim();
+  const nextId = tasks.reduce((mx, t) => Math.max(mx, Number(t.id) || 0), 0) + 1;
+  tasks.push({ id: nextId, quad, text: txt, done: false });
+  inp.value = "";
+  saveTasks(`Added card #${nextId} to ${quad}`);
+  render();
+}
+
+function removeTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks(`Removed #${id}`);
+  render();
+}
+
+function moveTask(id, targetQuad) {
+  const item = tasks.find(t => t.id === id);
+  if (!item) return;
+  item.quad = targetQuad;
+  tasks = tasks.filter(t => t.id !== id);
+  tasks.push(item);
+  saveTasks(`Moved #${id} to ${targetQuad}`);
+  render();
+}
+
+function onDragOver(ev) {
+  ev.preventDefault();
+  ev.dataTransfer.dropEffect = "move";
+  ev.currentTarget.classList.add("drag-over");
+}
+
+function onDragLeave(ev) {
+  if (!ev.currentTarget.contains(ev.relatedTarget)) {
+    ev.currentTarget.classList.remove("drag-over");
+  }
+}
+
+function onDrop(ev) {
+  ev.preventDefault();
+  const quadEl = ev.currentTarget;
+  quadEl.classList.remove("drag-over");
+  const targetQuad = quadEl.dataset.quad;
+  const rawId = dragId !== null ? dragId : Number(ev.dataTransfer.getData("text/plain"));
+  if (!rawId || !targetQuad) return;
+  moveTask(rawId, targetQuad);
+}
+
+function exportJson() {
+  const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "time_management_quadrant_tasks.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  saveTasks("Exported JSON");
+}
+
+function importJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (Array.isArray(parsed)) {
+        tasks = parsed.filter(
+          x => x && typeof x.text === "string" && ["Q1", "Q2", "Q3", "Q4"].includes(x.quad)
+        );
+        saveTasks(`Imported ${tasks.length} cards`);
+        render();
+      }
+    } catch (_) {
+      alert("Invalid JSON task file.");
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
+function resetDefaults() {
+  if (!confirm("Reset back to 12 blank task cards (3 per quadrant)?")) return;
+  tasks = DEFAULT_TASKS.map(t => ({ ...t }));
+  saveTasks("Reset to blank template");
+  render();
+}
+
+// --- 2. Real-Time Active Users Presence Tracker (MQTT WSS + LWT + Local BroadcastChannel) ---
+(function initLiveActiveCounter() {
+  const TOPIC_PREFIX = "karthikumar8/tm-quadrant/v2/presence/";
+  const STALE_MS = 65000;
+  const HEARTBEAT_MS = 20000;
+  const PRUNE_MS = 10000;
+  const BROKERS = [
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt",
+  ];
+
+  const sessionId = "u_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+  const peers = new Map();
+  peers.set(sessionId, Date.now());
+
+  const countEl = document.getElementById("activeUsersCount");
+  const badgeEl = document.getElementById("activeUsersBadge");
+  const dotEl = document.getElementById("liveDot");
+
+  let mqttClient = null;
+  let hbTimer = null;
+  let pruneTimer = null;
+  let connectedRemote = false;
+  let lastReplyAt = 0;
+
+  function updateCounterUi() {
+    const now = Date.now();
+    for (const [pid, ts] of peers.entries()) {
+      if (pid !== sessionId && now - ts > STALE_MS) {
+        peers.delete(pid);
+      }
+    }
+    const n = Math.max(1, peers.size);
+    if (countEl) countEl.textContent = String(n);
+  }
+
+  function scheduleReplyIfPeerHello(isHello) {
+    if (!isHello) return;
+    const now = Date.now();
+    if (now - lastReplyAt < 3000) return;
+    lastReplyAt = now;
+    setTimeout(() => sendHeartbeat(false), 150 + Math.random() * 450);
+  }
+
+  // Instant same-browser tab awareness via BroadcastChannel
+  let bc = null;
+  try {
+    bc = new BroadcastChannel("tm_quadrant_presence_v2");
+    bc.onmessage = (ev) => {
+      const d = ev.data;
+      if (!d || !d.id || d.id === sessionId) return;
+      if (d.type === "leave") {
+        peers.delete(d.id);
+      } else {
+        peers.set(d.id, Number(d.ts) || Date.now());
+        scheduleReplyIfPeerHello(d.type === "hello");
+      }
+      updateCounterUi();
+    };
+    bc.postMessage({ type: "hello", id: sessionId, ts: Date.now() });
+  } catch (_) {}
+
+  function sendHeartbeat(isHello) {
+    const now = Date.now();
+    peers.set(sessionId, now);
+    if (bc) {
+      try { bc.postMessage({ type: isHello ? "hello" : "ping", id: sessionId, ts: now }); } catch (_) {}
+    }
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish(
+        TOPIC_PREFIX + sessionId,
+        JSON.stringify({ ts: now, hello: !!isHello }),
+        { retain: true, qos: 0 }
+      );
+    }
+    updateCounterUi();
+  }
+
+  function leavePresence() {
+    if (bc) {
+      try { bc.postMessage({ type: "leave", id: sessionId }); } catch (_) {}
+    }
+    if (mqttClient && mqttClient.connected) {
+      try {
+        mqttClient.publish(TOPIC_PREFIX + sessionId, "", { retain: true, qos: 0 });
+        mqttClient.end(true);
+      } catch (_) {}
+    }
+  }
+
+  function connectBroker(idx) {
+    if (typeof window.mqtt === "undefined" || idx >= BROKERS.length) {
+      if (!connectedRemote && dotEl && badgeEl) {
+        dotEl.classList.add("local-only");
+        badgeEl.title = "Live sync unavailable (counting local active session)";
+      }
+      updateCounterUi();
+      return;
+    }
+
+    const url = BROKERS[idx];
+    let switched = false;
+    const client = window.mqtt.connect(url, {
+      clean: true,
+      keepalive: 25,
+      reconnectPeriod: 4000,
+      connectTimeout: 5500,
+      clientId: "tmq_" + sessionId,
+      will: {
+        topic: TOPIC_PREFIX + sessionId,
+        payload: "",
+        qos: 0,
+        retain: true,
+      },
+    });
+    mqttClient = client;
+
+    const fallbackTimer = setTimeout(() => {
+      if (!client.connected && !switched) {
+        switched = true;
+        try { client.end(true); } catch (_) {}
+        connectBroker(idx + 1);
+      }
+    }, 6000);
+
+    client.on("connect", () => {
+      clearTimeout(fallbackTimer);
+      connectedRemote = true;
+      if (dotEl) dotEl.classList.remove("local-only");
+      if (badgeEl) badgeEl.title = "Real-time count of people actively viewing this link";
+      client.subscribe(TOPIC_PREFIX + "+", { qos: 0 }, () => {
+        sendHeartbeat(true);
+      });
+    });
+
+    client.on("message", (topic, payloadBuf) => {
+      if (!topic.startsWith(TOPIC_PREFIX)) return;
+      const peerId = topic.slice(TOPIC_PREFIX.length);
+      if (!peerId || peerId === sessionId) return;
+      const raw = payloadBuf ? payloadBuf.toString() : "";
+      if (!raw) {
+        peers.delete(peerId);
+        updateCounterUi();
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        const ts = Number(data && data.ts);
+        if (!Number.isFinite(ts) || Date.now() - ts > STALE_MS) {
+          peers.delete(peerId);
+        } else {
+          peers.set(peerId, ts);
+          scheduleReplyIfPeerHello(Boolean(data && data.hello));
+        }
+      } catch (_) {}
+      updateCounterUi();
+    });
+
+    client.on("error", () => {
+      if (!connectedRemote && !switched) {
+        switched = true;
+        clearTimeout(fallbackTimer);
+        try { client.end(true); } catch (_) {}
+        connectBroker(idx + 1);
+      }
+    });
+  }
+
+  function startMqttWithFallbackCdn() {
+    if (typeof window.mqtt !== "undefined") {
+      connectBroker(0);
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/mqtt/dist/mqtt.min.js";
+    s.onload = () => connectBroker(0);
+    s.onerror = () => {
+      if (dotEl && badgeEl) {
+        dotEl.classList.add("local-only");
+        badgeEl.title = "Live sync unavailable (counting local active session)";
+      }
+      updateCounterUi();
+    };
+    document.head.appendChild(s);
+  }
+
+  hbTimer = setInterval(sendHeartbeat, HEARTBEAT_MS);
+  pruneTimer = setInterval(updateCounterUi, PRUNE_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") sendHeartbeat();
+  });
+  window.addEventListener("pagehide", leavePresence);
+  window.addEventListener("beforeunload", leavePresence);
+
+  updateCounterUi();
+  startMqttWithFallbackCdn();
+})();
+
+render();
+</script>
+</body>
+</html>

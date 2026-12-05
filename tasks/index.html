@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Time Management Quadrant — Dynamic Priority Matrix</title>
+<title>Time Management Quadrant — Live Collaborative Matrix</title>
 <style>
   @page {
     size: 297mm 210mm;
@@ -22,6 +22,95 @@
     color: #0F172A;
     min-height: 100vh;
   }
+  [hidden] { display: none !important; }
+
+  /* Auth & Gate Screens */
+  .gate-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(circle at top, #DBEAFE 0%, #EFF3F9 55%);
+  }
+  .gate-card {
+    width: 100%;
+    max-width: 460px;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 14px;
+    padding: 28px 26px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    text-align: center;
+  }
+  .gate-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    background: #DBEAFE;
+    color: #1E3A8A;
+    margin-bottom: 12px;
+  }
+  .gate-badge.warn {
+    background: #FEE2E2;
+    color: #991B1B;
+  }
+  .gate-card h2 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .gate-card p {
+    margin: 0 0 18px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #475569;
+  }
+  .gate-email {
+    display: inline-block;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 16px;
+    word-break: break-all;
+  }
+  .google-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #0F172A;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .google-btn:hover {
+    background: #F8FAFC;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .gate-error {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #B91C1C;
+  }
+
   .page {
     max-width: 1320px;
     margin: 0 auto;
@@ -81,6 +170,29 @@
   .cp-q2 { background: #2563EB; color: #FFFFFF; border-color: #93C5FD; }
   .cp-q3 { background: #D97706; color: #FFFFFF; border-color: #FCD34D; }
   .cp-q4 { background: #475569; color: #FFFFFF; border-color: #CBD5E1; }
+  .cp-live {
+    background: #064E3B;
+    color: #A7F3D0;
+    border-color: #34D399;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34D399;
+    display: inline-block;
+  }
+  .cp-user {
+    background: #1E293B;
+    color: #E2E8F0;
+    border-color: #64748B;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   .toolbar {
     display: flex;
@@ -102,6 +214,8 @@
   .tbtn:hover { background: #334155; }
   .tbtn-primary { background: #2563EB; border-color: #60A5FA; }
   .tbtn-primary:hover { background: #1D4ED8; }
+  .tbtn-team { background: #047857; border-color: #34D399; }
+  .tbtn-team:hover { background: #065F46; }
   .tbtn-danger { background: #7F1D1D; border-color: #FCA5A5; }
   .tbtn-danger:hover { background: #991B1B; }
 
@@ -373,7 +487,96 @@
   }
   .status-msg { color: #059669; font-weight: 700; }
 
-  /* Print cleanly as single-page A4 Landscape PDF (all 7 Q1 tasks fit comfortably) */
+  /* Team Access Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 480px;
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 20px 22px;
+    border: 1.5px solid #CBD5E1;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .modal-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .modal-close {
+    border: none;
+    background: #E2E8F0;
+    color: #0F172A;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .modal-sub {
+    margin: 0 0 12px 0;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.45;
+  }
+  .team-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .team-form input {
+    flex: 1 1 auto;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+  .team-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .team-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .owner-pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #DBEAFE;
+    color: #1E40AF;
+  }
+
+  /* Print cleanly as single-page A4 Landscape PDF */
   @media print {
     html, body {
       width: 297mm;
@@ -390,7 +593,7 @@
       justify-content: space-between;
     }
     .top-bar { padding: 8px 14px; }
-    .toolbar, .add-form, .card-actions, .drag-handle, #statusMsg { display: none !important; }
+    .toolbar, .add-form, .card-actions, .drag-handle, #statusMsg, .cp-live, .cp-user, .modal-backdrop { display: none !important; }
     .matrix-wrap {
       flex: 1 1 auto;
       grid-template-rows: 26px minmax(0, 1.48fr) minmax(0, 0.72fr);
@@ -406,20 +609,62 @@
 </style>
 </head>
 <body>
-  <div class="page">
+
+  <!-- Loading Gate -->
+  <div class="gate-wrap" id="loadingGate">
+    <div class="gate-card">
+      <div class="gate-badge">Live Firebase Sync</div>
+      <h2>Checking Workspace Session...</h2>
+      <p>Connecting securely to Cloud Firestore.</p>
+    </div>
+  </div>
+
+  <!-- Sign-In Gate -->
+  <div class="gate-wrap" id="loginGate" hidden>
+    <div class="gate-card">
+      <div class="gate-badge">Protected Team Workspace</div>
+      <h2>Time Management Quadrant</h2>
+      <p>Sign in with your approved Google account to view and collaborate in real time on the shared task matrix.</p>
+      <button class="google-btn" id="googleSignInBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </button>
+      <div class="gate-error" id="loginError"></div>
+    </div>
+  </div>
+
+  <!-- Access Restricted Gate -->
+  <div class="gate-wrap" id="deniedGate" hidden>
+    <div class="gate-card">
+      <div class="gate-badge warn">Access Restricted</div>
+      <h2>Approval Needed to Open Board</h2>
+      <div class="gate-email" id="deniedEmail"></div>
+      <p>Your Google account is signed in, but has not been added to this board's <strong>Team Access</strong> list yet. Please ask the workspace owner to add your email.</p>
+      <button class="google-btn" id="deniedSignOutBtn" type="button">Sign Out / Switch Google Account</button>
+    </div>
+  </div>
+
+  <!-- Main Collaborative Matrix -->
+  <div class="page" id="appRoot" hidden>
     <div class="top-bar">
       <div class="title-block">
-        <h1>Time Management Quadrant &mdash; Dynamic Priority Matrix</h1>
-        <p>Drag &amp; drop cards across quadrants, edit text inline, add/delete tasks, and export a clean A4 Landscape PDF anytime.</p>
+        <h1>Time Management Quadrant &mdash; Live Team Matrix</h1>
+        <p>Real-time Cloud Firestore sync: edits, additions, drag &amp; drop, and deletions update instantly for everyone approved.</p>
       </div>
       <div class="hdr-right">
         <div class="count-pills" id="countPills"></div>
         <div class="toolbar">
-          <button class="tbtn tbtn-primary" onclick="window.print()">Export / Save as PDF</button>
-          <button class="tbtn" onclick="exportJson()">Export JSON</button>
-          <button class="tbtn" onclick="document.getElementById('importFile').click()">Import JSON</button>
-          <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJson(event)"/>
-          <button class="tbtn tbtn-danger" onclick="resetDefaults()">Reset Defaults</button>
+          <button class="tbtn tbtn-primary" id="printBtn" type="button">Export / Save as PDF</button>
+          <button class="tbtn" id="exportJsonBtn" type="button">Export JSON</button>
+          <button class="tbtn" id="importJsonBtn" type="button">Import JSON</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none"/>
+          <button class="tbtn tbtn-team" id="teamAccessBtn" type="button" hidden>Team Access</button>
+          <button class="tbtn tbtn-danger" id="signOutBtn" type="button">Sign Out</button>
         </div>
       </div>
     </div>
@@ -430,50 +675,50 @@
       <div class="col-hdr col-not-urgent">&#9679; Not Urgent (Planned Window)</div>
 
       <div class="row-hdr row-imp">Important</div>
-      <div class="quad q1" data-quad="Q1" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+      <div class="quad q1" data-quad="Q1">
         <div class="q-head">
           <div class="q-title"><span class="q-tag t-q1">Q1 &bull; Do First</span> Urgent &amp; Important</div>
           <div class="q-sub" id="sub-Q1">0 Tasks</div>
         </div>
         <div class="task-list" id="list-Q1"></div>
-        <form class="add-form" onsubmit="addTask(event, 'Q1')">
+        <form class="add-form" data-quad="Q1">
           <input class="add-input" id="add-Q1" type="text" placeholder="Add new Q1 task..."/>
           <button class="add-btn" type="submit">+ Add</button>
         </form>
       </div>
 
-      <div class="quad q2" data-quad="Q2" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+      <div class="quad q2" data-quad="Q2">
         <div class="q-head">
           <div class="q-title"><span class="q-tag t-q2">Q2 &bull; Schedule</span> Not Urgent &amp; Important</div>
           <div class="q-sub" id="sub-Q2">0 Tasks</div>
         </div>
         <div class="task-list" id="list-Q2"></div>
-        <form class="add-form" onsubmit="addTask(event, 'Q2')">
+        <form class="add-form" data-quad="Q2">
           <input class="add-input" id="add-Q2" type="text" placeholder="Add new Q2 task..."/>
           <button class="add-btn" type="submit">+ Add</button>
         </form>
       </div>
 
       <div class="row-hdr row-not-imp">Not Important</div>
-      <div class="quad q3" data-quad="Q3" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+      <div class="quad q3" data-quad="Q3">
         <div class="q-head">
           <div class="q-title"><span class="q-tag t-q3">Q3 &bull; Delegate</span> Urgent &amp; Not Important</div>
           <div class="q-sub" id="sub-Q3">0 Tasks</div>
         </div>
         <div class="task-list" id="list-Q3"></div>
-        <form class="add-form" onsubmit="addTask(event, 'Q3')">
+        <form class="add-form" data-quad="Q3">
           <input class="add-input" id="add-Q3" type="text" placeholder="Add new Q3 task..."/>
           <button class="add-btn" type="submit">+ Add</button>
         </form>
       </div>
 
-      <div class="quad q4" data-quad="Q4" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+      <div class="quad q4" data-quad="Q4">
         <div class="q-head">
           <div class="q-title"><span class="q-tag t-q4">Q4 &bull; Defer</span> Not Urgent &amp; Not Important</div>
           <div class="q-sub" id="sub-Q4">0 Tasks</div>
         </div>
         <div class="task-list" id="list-Q4"></div>
-        <form class="add-form" onsubmit="addTask(event, 'Q4')">
+        <form class="add-form" data-quad="Q4">
           <input class="add-input" id="add-Q4" type="text" placeholder="Add new Q4 task..."/>
           <button class="add-btn" type="submit">+ Add</button>
         </form>
@@ -481,61 +726,147 @@
     </div>
 
     <div class="footer-strip">
-      <span>Auto-saved locally in this browser. Drag cards between quadrants or use the Q1&ndash;Q4 selector, then click <strong>Export / Save as PDF</strong>.</span>
-      <span class="status-msg" id="statusMsg">Ready</span>
+      <span>Synced live via Cloud Firestore. Drag cards across quadrants or use the Q1&ndash;Q4 selector, then click <strong>Export / Save as PDF</strong>.</span>
+      <span class="status-msg" id="statusMsg">Connecting...</span>
     </div>
   </div>
 
-<script>
-const STORAGE_KEY = "tm_quadrant_tasks_12_v1";
-const DEFAULT_TASKS = [
-  { id: 2, quad: "Q1", text: "Admin page and UI page", done: false },
-  { id: 3, quad: "Q1", text: "Site architecture", done: false },
-  { id: 4, quad: "Q1", text: "BSE Ticker - How do you plan to insert in our site.", done: false },
-  { id: 5, quad: "Q1", text: "Should we need PL 1 when PL 2 is activated?", done: false },
-  { id: 10, quad: "Q1", text: "Filling Questionnaire in the Tracker sheet", done: false },
-  { id: 11, quad: "Q1", text: "Generating the Dynamic posters that can be automated using PL2 data", done: false },
-  { id: 12, quad: "Q1", text: "Creating posters on general financial goals like Retirement, Home purchase, Children's Education, Vacation", done: false },
-  { id: 1, quad: "Q2", text: "Backward data generation", done: false },
-  { id: 6, quad: "Q2", text: "Progress on Algorithm - How much of thinking has gone?", done: false },
-  { id: 7, quad: "Q2", text: "Can we also make a SaiSatvam Investmentz portfolio analysis into an app?", done: false },
-  { id: 9, quad: "Q2", text: "Healthcare Report Mobile Application", done: false },
-  { id: 8, quad: "Q4", text: "Sector exposure for US ETFs and MFs", done: false },
-];
+  <!-- Owner-Only Team Access Modal -->
+  <div class="modal-backdrop" id="teamModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
+      <div class="modal-head">
+        <h3 id="teamModalTitle">Manage Team Access</h3>
+        <button class="modal-close" id="closeTeamModalBtn" type="button">&times;</button>
+      </div>
+      <p class="modal-sub">Add the Google email addresses of teammates who should view and edit this live matrix. Changes take effect immediately.</p>
+      <form class="team-form" id="addMemberForm">
+        <input id="memberEmailInput" type="email" placeholder="teammate@gmail.com" required/>
+        <button class="add-btn" type="submit">Add Email</button>
+      </form>
+      <div class="team-list" id="teamList"></div>
+    </div>
+  </div>
 
-let tasks = loadTasks();
-let dragId = null;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  onSnapshot,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-function loadTasks() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (_) {}
-  return DEFAULT_TASKS.map(t => ({ ...t }));
+const firebaseConfig = {
+  apiKey: "AIzaSyAg3YYE8nYySYLvYYQEP5aHGZVPuOR0Fgk",
+  authDomain: "tmq-task-tracker.firebaseapp.com",
+  projectId: "tmq-task-tracker",
+  storageBucket: "tmq-task-tracker.firebasestorage.app",
+  messagingSenderId: "454926406939",
+  appId: "1:454926406939:web:fe3baf48191dcf5a3c2fbe",
+  measurementId: "G-Z0GNBV7G42"
+};
+
+const OWNER_EMAIL = "karthikumarbharatmoorthy@gmail.com";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+
+const tasksCol = collection(db, "tm_quadrant", "board", "tasks");
+const presenceCol = collection(db, "tm_quadrant", "board", "presence");
+const accessDocRef = doc(db, "tm_quadrant", "access");
+
+let currentUser = null;
+let tasks = [];
+let allowedEmails = [];
+let onlineCount = 1;
+let dragDocId = null;
+let focusedDocId = null;
+const textTimers = new Map();
+const pendingTexts = new Map();
+
+let unsubTasks = null;
+let unsubPresence = null;
+let unsubAccess = null;
+let presenceTimer = null;
+
+const loadingGate = document.getElementById("loadingGate");
+const loginGate = document.getElementById("loginGate");
+const deniedGate = document.getElementById("deniedGate");
+const appRoot = document.getElementById("appRoot");
+const loginError = document.getElementById("loginError");
+const deniedEmail = document.getElementById("deniedEmail");
+const teamAccessBtn = document.getElementById("teamAccessBtn");
+const teamModal = document.getElementById("teamModal");
+const statusEl = document.getElementById("statusMsg");
+
+function setStatus(msg, isError = false) {
+  if (!statusEl) return;
+  statusEl.textContent = msg;
+  statusEl.style.color = isError ? "#B91C1C" : "#059669";
 }
 
-function saveTasks(msg) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  } catch (_) {}
-  if (msg) {
-    const el = document.getElementById("statusMsg");
-    if (el) el.textContent = msg;
-  }
+function showGate(which) {
+  loadingGate.hidden = which !== "loading";
+  loginGate.hidden = which !== "login";
+  deniedGate.hidden = which !== "denied";
+  appRoot.hidden = which !== "app";
+}
+
+function cleanupListeners() {
+  if (unsubTasks) { unsubTasks(); unsubTasks = null; }
+  if (unsubPresence) { unsubPresence(); unsubPresence = null; }
+  if (unsubAccess) { unsubAccess(); unsubAccess = null; }
+  if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+  textTimers.forEach(t => clearTimeout(t));
+  textTimers.clear();
+  pendingTexts.clear();
+  tasks = [];
+  allowedEmails = [];
+}
+
+function isOwnerUser(user) {
+  return Boolean(user && user.email && user.email.toLowerCase() === OWNER_EMAIL);
 }
 
 function badgeClass(q) {
   return q === "Q1" ? "b-q1" : q === "Q2" ? "b-q2" : q === "Q3" ? "b-q3" : "b-q4";
 }
 
-function updateCounts() {
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[ch]);
+}
+
+function updateHeaderPills() {
   const counts = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
   tasks.forEach(t => { if (counts[t.quad] !== undefined) counts[t.quad]++; });
 
+  const emailLabel = currentUser && currentUser.email ? escHtml(currentUser.email) : "";
   document.getElementById("countPills").innerHTML =
+    `<span class="cpill cp-live"><span class="live-dot"></span>Live &bull; ${onlineCount} Online</span>` +
+    (emailLabel ? `<span class="cpill cp-user" title="${emailLabel}">${emailLabel}</span>` : "") +
     `<span class="cpill cp-total">Total: ${tasks.length}</span>` +
     `<span class="cpill cp-q1">Q1 Do First: ${counts.Q1}</span>` +
     `<span class="cpill cp-q2">Q2 Schedule: ${counts.Q2}</span>` +
@@ -550,8 +881,8 @@ function updateCounts() {
   });
 }
 
-function render() {
-  updateCounts();
+function renderBoard() {
+  updateHeaderPills();
 
   ["Q1", "Q2", "Q3", "Q4"].forEach(q => {
     const listEl = document.getElementById(`list-${q}`);
@@ -562,20 +893,26 @@ function render() {
       return;
     }
 
+    const activeEl = document.activeElement;
+    const activeDocId = activeEl && activeEl.classList.contains("task-input") ? activeEl.dataset.docId : null;
+    const selStart = activeEl && activeDocId ? activeEl.selectionStart : null;
+    const selEnd = activeEl && activeDocId ? activeEl.selectionEnd : null;
+
     listEl.innerHTML = "";
     qTasks.forEach(t => {
       const card = document.createElement("div");
       card.className = "task-card" + (t.done ? " done" : "");
       card.draggable = true;
-      card.dataset.id = t.id;
+      card.dataset.docId = t.docId;
+
       card.addEventListener("dragstart", (ev) => {
-        dragId = t.id;
+        dragDocId = t.docId;
         card.classList.add("dragging");
         ev.dataTransfer.effectAllowed = "move";
-        ev.dataTransfer.setData("text/plain", String(t.id));
+        ev.dataTransfer.setData("text/plain", t.docId);
       });
       card.addEventListener("dragend", () => {
-        dragId = null;
+        dragDocId = null;
         card.classList.remove("dragging");
         document.querySelectorAll(".quad.drag-over").forEach(el => el.classList.remove("drag-over"));
       });
@@ -590,11 +927,7 @@ function render() {
       cb.className = "done-cb";
       cb.checked = !!t.done;
       cb.title = "Mark completed";
-      cb.addEventListener("change", () => {
-        t.done = cb.checked;
-        saveTasks(`Updated #${t.id}`);
-        render();
-      });
+      cb.addEventListener("change", () => toggleDone(t.docId, t.id, cb.checked));
 
       const num = document.createElement("span");
       num.className = `task-num ${badgeClass(q)}`;
@@ -603,24 +936,28 @@ function render() {
       const inp = document.createElement("input");
       inp.type = "text";
       inp.className = "task-input";
-      inp.value = t.text;
-      inp.title = t.text;
-      inp.addEventListener("input", () => {
-        t.text = inp.value;
-        inp.title = inp.value;
-        saveTasks(`Saved #${t.id}`);
+      inp.dataset.docId = t.docId;
+      const displayVal = pendingTexts.has(t.docId) ? pendingTexts.get(t.docId) : t.text;
+      inp.value = displayVal;
+      inp.title = displayVal;
+
+      inp.addEventListener("focus", () => {
+        focusedDocId = t.docId;
       });
-      inp.addEventListener("change", () => {
-        const v = inp.value.trim();
-        if (v) {
-          t.text = v;
-          inp.value = v;
-          inp.title = v;
-          saveTasks(`Saved #${t.id}`);
-        } else {
-          inp.value = t.text;
-          inp.title = t.text;
+      inp.addEventListener("input", () => {
+        pendingTexts.set(t.docId, inp.value);
+        inp.title = inp.value;
+        scheduleTextSave(t.docId, t.id, inp.value);
+      });
+      inp.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          inp.blur();
         }
+      });
+      inp.addEventListener("blur", () => {
+        if (focusedDocId === t.docId) focusedDocId = null;
+        flushTextSave(t.docId, t.id, inp.value, t.text);
       });
 
       const actions = document.createElement("div");
@@ -636,112 +973,414 @@ function render() {
         if (optQ === t.quad) opt.selected = true;
         sel.appendChild(opt);
       });
-      sel.addEventListener("change", () => moveTask(t.id, sel.value));
+      sel.addEventListener("change", () => moveTask(t.docId, t.id, sel.value));
 
       const del = document.createElement("button");
       del.className = "del-btn";
       del.type = "button";
       del.textContent = "\u00d7";
       del.title = "Remove task";
-      del.addEventListener("click", () => removeTask(t.id));
+      del.addEventListener("click", () => removeTask(t.docId, t.id));
 
       actions.appendChild(sel);
       actions.appendChild(del);
       card.append(handle, cb, num, inp, actions);
       listEl.appendChild(card);
+
+      if (activeDocId && activeDocId === t.docId) {
+        inp.focus({ preventScroll: true });
+        if (typeof selStart === "number" && typeof selEnd === "number") {
+          try { inp.setSelectionRange(selStart, selEnd); } catch (_) {}
+        }
+      }
     });
   });
 }
 
-function addTask(ev, quad) {
-  ev.preventDefault();
-  const inp = document.getElementById(`add-${quad}`);
-  const txt = inp.value.trim();
-  if (!txt) return;
-  const nextId = tasks.reduce((mx, t) => Math.max(mx, Number(t.id) || 0), 0) + 1;
-  tasks.push({ id: nextId, quad, text: txt, done: false });
-  inp.value = "";
-  saveTasks(`Added #${nextId} to ${quad}`);
-  render();
+function scheduleTextSave(docId, numId, rawText) {
+  if (textTimers.has(docId)) clearTimeout(textTimers.get(docId));
+  setStatus(`Editing #${numId}...`);
+  const timer = setTimeout(() => {
+    textTimers.delete(docId);
+    const trimmed = rawText.trim();
+    if (!trimmed) return;
+    commitTextUpdate(docId, numId, trimmed);
+  }, 450);
+  textTimers.set(docId, timer);
 }
 
-function removeTask(id) {
-  tasks = tasks.filter(t => t.id !== id);
-  saveTasks(`Removed #${id}`);
-  render();
-}
-
-function moveTask(id, targetQuad) {
-  const item = tasks.find(t => t.id === id);
-  if (!item) return;
-  item.quad = targetQuad;
-  tasks = tasks.filter(t => t.id !== id);
-  tasks.push(item);
-  saveTasks(`Moved #${id} to ${targetQuad}`);
-  render();
-}
-
-function onDragOver(ev) {
-  ev.preventDefault();
-  ev.dataTransfer.dropEffect = "move";
-  ev.currentTarget.classList.add("drag-over");
-}
-
-function onDragLeave(ev) {
-  if (!ev.currentTarget.contains(ev.relatedTarget)) {
-    ev.currentTarget.classList.remove("drag-over");
+function flushTextSave(docId, numId, rawText, fallbackText) {
+  if (textTimers.has(docId)) {
+    clearTimeout(textTimers.get(docId));
+    textTimers.delete(docId);
+  }
+  const trimmed = rawText.trim();
+  pendingTexts.delete(docId);
+  if (!trimmed) {
+    renderBoard();
+    return;
+  }
+  if (trimmed !== fallbackText) {
+    commitTextUpdate(docId, numId, trimmed);
+  } else {
+    setStatus("Synced");
   }
 }
 
-function onDrop(ev) {
-  ev.preventDefault();
-  const quadEl = ev.currentTarget;
-  quadEl.classList.remove("drag-over");
-  const targetQuad = quadEl.dataset.quad;
-  const rawId = dragId !== null ? dragId : Number(ev.dataTransfer.getData("text/plain"));
-  if (!rawId || !targetQuad) return;
-  moveTask(rawId, targetQuad);
+async function commitTextUpdate(docId, numId, textVal) {
+  try {
+    await updateDoc(doc(tasksCol, docId), {
+      text: textVal,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser ? currentUser.email : ""
+    });
+    pendingTexts.delete(docId);
+    setStatus(`Saved #${numId}`);
+  } catch (err) {
+    setStatus(`Save failed: ${err.message}`, true);
+  }
+}
+
+async function addTask(quad, textVal) {
+  const txt = textVal.trim();
+  if (!txt || !currentUser) return;
+  const nextId = tasks.reduce((mx, t) => Math.max(mx, Number(t.id) || 0), 0) + 1;
+  const docId = `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  setStatus(`Adding #${nextId}...`);
+  try {
+    await setDoc(doc(tasksCol, docId), {
+      id: nextId,
+      quad,
+      text: txt,
+      done: false,
+      order: Date.now(),
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.email || ""
+    });
+    setStatus(`Added #${nextId} to ${quad}`);
+  } catch (err) {
+    setStatus(`Add failed: ${err.message}`, true);
+  }
+}
+
+async function toggleDone(docId, numId, checked) {
+  try {
+    await updateDoc(doc(tasksCol, docId), {
+      done: !!checked,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser ? currentUser.email : ""
+    });
+    setStatus(`Updated #${numId}`);
+  } catch (err) {
+    setStatus(`Update failed: ${err.message}`, true);
+  }
+}
+
+async function moveTask(docId, numId, targetQuad) {
+  try {
+    await updateDoc(doc(tasksCol, docId), {
+      quad: targetQuad,
+      order: Date.now(),
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser ? currentUser.email : ""
+    });
+    setStatus(`Moved #${numId} to ${targetQuad}`);
+  } catch (err) {
+    setStatus(`Move failed: ${err.message}`, true);
+  }
+}
+
+async function removeTask(docId, numId) {
+  try {
+    await deleteDoc(doc(tasksCol, docId));
+    setStatus(`Removed #${numId}`);
+  } catch (err) {
+    setStatus(`Delete failed: ${err.message}`, true);
+  }
 }
 
 function exportJson() {
-  const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+  const clean = tasks.map(({ id, quad, text, done }) => ({ id, quad, text, done: !!done }));
+  const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "time_management_quadrant_tasks_12.json";
+  a.download = "time_management_quadrant_tasks.json";
   a.click();
   URL.revokeObjectURL(url);
-  saveTasks("Exported JSON");
+  setStatus("Exported JSON");
 }
 
-function importJson(ev) {
-  const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(String(reader.result));
-      if (Array.isArray(parsed)) {
-        tasks = parsed.filter(x => x && x.text && ["Q1", "Q2", "Q3", "Q4"].includes(x.quad));
-        saveTasks(`Imported ${tasks.length} tasks`);
-        render();
+async function importJsonFile(file) {
+  if (!file || !currentUser) return;
+  try {
+    const raw = await file.text();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error("Expected a JSON array.");
+    const valid = parsed.filter(x => x && typeof x.text === "string" && x.text.trim() && ["Q1", "Q2", "Q3", "Q4"].includes(x.quad));
+    if (valid.length === 0) throw new Error("No valid Q1-Q4 tasks found.");
+
+    const existingIds = new Set(tasks.map(t => Number(t.id) || 0));
+    let maxId = tasks.reduce((mx, t) => Math.max(mx, Number(t.id) || 0), 0);
+    const batch = writeBatch(db);
+    const baseTs = Date.now();
+
+    valid.forEach((item, idx) => {
+      let numId = Number(item.id);
+      if (!numId || existingIds.has(numId)) {
+        maxId += 1;
+        numId = maxId;
       }
-    } catch (_) {
-      alert("Invalid JSON task file.");
-    }
+      existingIds.add(numId);
+      const docId = `t_${baseTs}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+      batch.set(doc(tasksCol, docId), {
+        id: numId,
+        quad: item.quad,
+        text: item.text.trim(),
+        done: !!item.done,
+        order: baseTs + idx,
+        updatedAt: serverTimestamp(),
+        updatedBy: currentUser.email || ""
+      });
+    });
+
+    await batch.commit();
+    setStatus(`Imported ${valid.length} tasks live`);
+  } catch (err) {
+    alert(`Import failed: ${err.message}`);
+  }
+}
+
+function renderTeamList() {
+  const list = document.getElementById("teamList");
+  list.innerHTML = "";
+
+  const ownerRow = document.createElement("div");
+  ownerRow.className = "team-row";
+  ownerRow.innerHTML = `<span>${escHtml(OWNER_EMAIL)}</span><span class="owner-pill">Owner</span>`;
+  list.appendChild(ownerRow);
+
+  allowedEmails.forEach(email => {
+    if (email === OWNER_EMAIL) return;
+    const row = document.createElement("div");
+    row.className = "team-row";
+
+    const span = document.createElement("span");
+    span.textContent = email;
+
+    const btn = document.createElement("button");
+    btn.className = "del-btn";
+    btn.type = "button";
+    btn.textContent = "\u00d7";
+    btn.title = "Remove access";
+    btn.addEventListener("click", () => removeAllowedEmail(email));
+
+    row.append(span, btn);
+    list.appendChild(row);
+  });
+}
+
+async function addAllowedEmail(emailRaw) {
+  const email = emailRaw.trim().toLowerCase();
+  if (!email || !email.includes("@")) return;
+  if (email === OWNER_EMAIL || allowedEmails.includes(email)) return;
+  const next = [...allowedEmails, email].sort();
+  try {
+    await setDoc(accessDocRef, {
+      allowedEmails: next,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    setStatus(`Granted access to ${email}`);
+  } catch (err) {
+    alert(`Could not update access list: ${err.message}`);
+  }
+}
+
+async function removeAllowedEmail(email) {
+  const next = allowedEmails.filter(e => e !== email);
+  try {
+    await setDoc(accessDocRef, {
+      allowedEmails: next,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    setStatus(`Removed access for ${email}`);
+  } catch (err) {
+    alert(`Could not update access list: ${err.message}`);
+  }
+}
+
+async function startPresence(user) {
+  const myPresenceRef = doc(presenceCol, user.uid);
+  const beat = async () => {
+    try {
+      await setDoc(myPresenceRef, {
+        email: user.email || "",
+        name: user.displayName || "",
+        lastSeen: Date.now()
+      }, { merge: true });
+    } catch (_) {}
   };
-  reader.readAsText(file);
+  await beat();
+  presenceTimer = setInterval(beat, 30000);
+
+  unsubPresence = onSnapshot(presenceCol, (snap) => {
+    const now = Date.now();
+    let active = 0;
+    snap.forEach(d => {
+      const data = d.data();
+      if (data && typeof data.lastSeen === "number" && (now - data.lastSeen) < 75000) {
+        active++;
+      }
+    });
+    onlineCount = Math.max(1, active);
+    updateHeaderPills();
+  }, () => {});
+}
+
+function startWorkspace(user) {
+  cleanupListeners();
+  currentUser = user;
+  const isOwner = isOwnerUser(user);
+  teamAccessBtn.hidden = !isOwner;
+
+  if (isOwner) {
+    unsubAccess = onSnapshot(accessDocRef, (snap) => {
+      const data = snap.exists() ? snap.data() : {};
+      allowedEmails = Array.isArray(data.allowedEmails)
+        ? data.allowedEmails.map(e => String(e).trim().toLowerCase()).filter(Boolean)
+        : [];
+      renderTeamList();
+    }, () => {});
+  }
+
+  let firstSnap = true;
+  unsubTasks = onSnapshot(tasksCol, (snap) => {
+    const loaded = [];
+    snap.forEach(d => {
+      const data = d.data();
+      if (data && ["Q1", "Q2", "Q3", "Q4"].includes(data.quad)) {
+        loaded.push({
+          docId: d.id,
+          id: Number(data.id) || 0,
+          quad: data.quad,
+          text: String(data.text || ""),
+          done: !!data.done,
+          order: Number(data.order) || 0
+        });
+      }
+    });
+    loaded.sort((a, b) => (a.order - b.order) || (a.id - b.id));
+    tasks = loaded;
+
+    if (firstSnap) {
+      firstSnap = false;
+      showGate("app");
+      startPresence(user);
+      setStatus("Live Sync Active");
+    }
+    renderBoard();
+  }, (err) => {
+    if (err && err.code === "permission-denied") {
+      cleanupListeners();
+      deniedEmail.textContent = user.email || "";
+      showGate("denied");
+    } else {
+      setStatus(`Sync error: ${err.message}`, true);
+    }
+  });
+}
+
+// Wire Static UI Controls
+document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+  loginError.textContent = "";
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (err) {
+    if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+      await signInWithRedirect(auth, provider);
+    } else {
+      loginError.textContent = err.message || "Google Sign-In failed.";
+    }
+  }
+});
+
+document.getElementById("signOutBtn").addEventListener("click", () => signOut(auth));
+document.getElementById("deniedSignOutBtn").addEventListener("click", () => signOut(auth));
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", (ev) => {
+  const file = ev.target.files && ev.target.files[0];
+  importJsonFile(file);
   ev.target.value = "";
-}
+});
 
-function resetDefaults() {
-  if (!confirm("Reset tasks back to the original 12 items?")) return;
-  tasks = DEFAULT_TASKS.map(t => ({ ...t }));
-  saveTasks("Reset to defaults");
-  render();
-}
+teamAccessBtn.addEventListener("click", () => {
+  renderTeamList();
+  teamModal.hidden = false;
+});
+document.getElementById("closeTeamModalBtn").addEventListener("click", () => {
+  teamModal.hidden = true;
+});
+teamModal.addEventListener("click", (ev) => {
+  if (ev.target === teamModal) teamModal.hidden = true;
+});
+document.getElementById("addMemberForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const inp = document.getElementById("memberEmailInput");
+  await addAllowedEmail(inp.value);
+  inp.value = "";
+});
 
-render();
+document.querySelectorAll(".add-form").forEach(form => {
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const q = form.dataset.quad;
+    const inp = document.getElementById(`add-${q}`);
+    const val = inp.value;
+    if (!val.trim()) return;
+    inp.value = "";
+    await addTask(q, val);
+  });
+});
+
+document.querySelectorAll(".quad").forEach(quadEl => {
+  quadEl.addEventListener("dragover", (ev) => {
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = "move";
+    quadEl.classList.add("drag-over");
+  });
+  quadEl.addEventListener("dragleave", (ev) => {
+    if (!quadEl.contains(ev.relatedTarget)) {
+      quadEl.classList.remove("drag-over");
+    }
+  });
+  quadEl.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    quadEl.classList.remove("drag-over");
+    const targetQuad = quadEl.dataset.quad;
+    const docId = dragDocId || ev.dataTransfer.getData("text/plain");
+    if (!docId || !targetQuad) return;
+    const item = tasks.find(t => t.docId === docId);
+    if (item) moveTask(item.docId, item.id, targetQuad);
+  });
+});
+
+getRedirectResult(auth).catch((err) => {
+  if (err && err.message) loginError.textContent = err.message;
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    cleanupListeners();
+    currentUser = null;
+    teamModal.hidden = true;
+    showGate("login");
+    return;
+  }
+  showGate("loading");
+  startWorkspace(user);
+});
 </script>
 </body>
 </html>

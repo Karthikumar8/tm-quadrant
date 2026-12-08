@@ -112,7 +112,7 @@
   }
 
   .page {
-    max-width: 1320px;
+    max-width: 1620px;
     margin: 0 auto;
     padding: 16px 20px 20px 20px;
     display: flex;
@@ -170,6 +170,7 @@
   .cp-q2 { background: #2563EB; color: #FFFFFF; border-color: #93C5FD; }
   .cp-q3 { background: #D97706; color: #FFFFFF; border-color: #FCD34D; }
   .cp-q4 { background: #475569; color: #FFFFFF; border-color: #CBD5E1; }
+  .cp-done { background: #16A34A; color: #FFFFFF; border-color: #86EFAC; }
   .cp-live {
     background: #064E3B;
     color: #A7F3D0;
@@ -222,7 +223,7 @@
   /* Matrix Grid */
   .matrix-wrap {
     display: grid;
-    grid-template-columns: 34px 1fr 1fr;
+    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 320px;
     grid-template-rows: 32px auto auto;
     gap: 9px;
   }
@@ -249,6 +250,7 @@
   }
   .col-urgent { background: #FEE2E2; color: #991B1B; border: 1.5px solid #FCA5A5; }
   .col-not-urgent { background: #DBEAFE; color: #1E40AF; border: 1.5px solid #93C5FD; }
+  .col-completed { background: #DCFCE7; color: #166534; border: 1.5px solid #86EFAC; }
 
   .row-hdr {
     border-radius: 7px;
@@ -471,6 +473,83 @@
   }
   .add-btn:hover { background: #1E293B; }
 
+  /* Right-Side Completed Tasks Panel */
+  .completed-panel {
+    grid-column: 4;
+    grid-row: 2 / span 2;
+    background: #F0FDF4;
+    border: 2px solid #16A34A;
+    border-radius: 10px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .completed-panel .q-title { color: #166534; }
+  .t-done { background: #16A34A; }
+  .completed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1 1 auto;
+    min-height: 92px;
+    max-height: 760px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .completed-card {
+    background: #FFFFFF;
+    border: 1px solid #BBF7D0;
+    border-left: 4px solid #16A34A;
+    border-radius: 7px;
+    padding: 8px 9px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .completed-card .done-cb {
+    margin-top: 2px;
+  }
+  .completed-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .completed-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .c-quad-pill {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .cq-q1 { background: #FEE2E2; color: #991B1B; }
+  .cq-q2 { background: #DBEAFE; color: #1E40AF; }
+  .cq-q3 { background: #FEF3C7; color: #92400E; }
+  .cq-q4 { background: #E2E8F0; color: #334155; }
+  .completed-time {
+    margin-left: auto;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #64748B;
+    white-space: nowrap;
+  }
+  .completed-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: #14532D;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
   .footer-strip {
     background: #FFFFFF;
     border: 1.2px solid #CBD5E1;
@@ -576,6 +655,22 @@
     color: #1E40AF;
   }
 
+  @media (max-width: 1120px) {
+    .matrix-wrap {
+      grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: 32px auto auto 32px auto;
+    }
+    .col-completed {
+      grid-column: 2 / span 2;
+      grid-row: 4;
+    }
+    .completed-panel {
+      grid-column: 2 / span 2;
+      grid-row: 5;
+      min-height: 180px;
+    }
+  }
+
   /* Print cleanly as single-page A4 Landscape PDF */
   @media print {
     html, body {
@@ -596,6 +691,7 @@
     .toolbar, .add-form, .card-actions, .drag-handle, #statusMsg, .cp-live, .cp-user, .modal-backdrop { display: none !important; }
     .matrix-wrap {
       flex: 1 1 auto;
+      grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 68mm;
       grid-template-rows: 26px minmax(0, 1.48fr) minmax(0, 0.72fr);
       gap: 6px;
     }
@@ -604,6 +700,10 @@
     .task-list { gap: 4px; min-height: 0; }
     .task-card { padding: 4px 7px; }
     .task-input { padding: 1px 2px; font-size: 10.2px; }
+    .completed-panel { min-height: 0; padding: 8px 9px; overflow: hidden; }
+    .completed-list { gap: 4px; max-height: none; min-height: 0; overflow: hidden; }
+    .completed-card { padding: 4px 6px; gap: 6px; }
+    .completed-text { font-size: 9.5px; line-height: 1.25; }
     .footer-strip { padding: 5px 12px; font-size: 9.2px; }
   }
 </style>
@@ -673,6 +773,7 @@
       <div class="corner">Matrix</div>
       <div class="col-hdr col-urgent">&#9650; Urgent (Immediate Action)</div>
       <div class="col-hdr col-not-urgent">&#9679; Not Urgent (Planned Window)</div>
+      <div class="col-hdr col-completed">&#10003; Completed Tasks</div>
 
       <div class="row-hdr row-imp">Important</div>
       <div class="quad q1" data-quad="Q1">
@@ -723,10 +824,18 @@
           <button class="add-btn" type="submit">+ Add</button>
         </form>
       </div>
+
+      <aside class="completed-panel" id="completedPanel" aria-label="Completed Tasks">
+        <div class="q-head">
+          <div class="q-title"><span class="q-tag t-done">&#10003; Done</span> Completed Tasks</div>
+          <div class="q-sub" id="sub-completed">0 Done</div>
+        </div>
+        <div class="completed-list" id="completedList"></div>
+      </aside>
     </div>
 
     <div class="footer-strip">
-      <span>Synced live via Cloud Firestore. Drag cards across quadrants or use the Q1&ndash;Q4 selector, then click <strong>Export / Save as PDF</strong>.</span>
+      <span>Synced live via Cloud Firestore. Check any green box to list completed tasks on the right, drag cards across quadrants, then click <strong>Export / Save as PDF</strong>.</span>
       <span class="status-msg" id="statusMsg">Connecting...</span>
     </div>
   </div>
@@ -862,6 +971,7 @@ function escHtml(s) {
 function updateHeaderPills() {
   const counts = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
   tasks.forEach(t => { if (counts[t.quad] !== undefined) counts[t.quad]++; });
+  const doneCount = tasks.filter(t => t.done).length;
 
   const emailLabel = currentUser && currentUser.email ? escHtml(currentUser.email) : "";
   document.getElementById("countPills").innerHTML =
@@ -871,13 +981,93 @@ function updateHeaderPills() {
     `<span class="cpill cp-q1">Q1 Do First: ${counts.Q1}</span>` +
     `<span class="cpill cp-q2">Q2 Schedule: ${counts.Q2}</span>` +
     `<span class="cpill cp-q3">Q3 Delegate: ${counts.Q3}</span>` +
-    `<span class="cpill cp-q4">Q4 Defer: ${counts.Q4}</span>`;
+    `<span class="cpill cp-q4">Q4 Defer: ${counts.Q4}</span>` +
+    `<span class="cpill cp-done">Completed: ${doneCount}</span>`;
 
   ["Q1", "Q2", "Q3", "Q4"].forEach(q => {
     const subEl = document.getElementById(`sub-${q}`);
     if (subEl) {
       subEl.textContent = `${counts[q]} ${counts[q] === 1 ? "Task" : "Tasks"}`;
     }
+  });
+
+  const subCompletedEl = document.getElementById("sub-completed");
+  if (subCompletedEl) {
+    subCompletedEl.textContent = `${doneCount} Done`;
+  }
+}
+
+function formatCompletedTime(ms) {
+  if (!ms) return "";
+  try {
+    return new Date(ms).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    });
+  } catch (_) {
+    return "";
+  }
+}
+
+function renderCompleted() {
+  const listEl = document.getElementById("completedList");
+  if (!listEl) return;
+
+  const doneTasks = tasks
+    .filter(t => t.done)
+    .sort((a, b) => ((b.completedAtMs || 0) - (a.completedAtMs || 0)) || a.quad.localeCompare(b.quad) || (a.id - b.id));
+
+  if (doneTasks.length === 0) {
+    listEl.innerHTML = `<div class="empty-state">Check the green box on any task in Q1&ndash;Q4 to list it here.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = "";
+  doneTasks.forEach(t => {
+    const card = document.createElement("div");
+    card.className = "completed-card";
+    card.dataset.docId = t.docId;
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.className = "done-cb";
+    cb.checked = true;
+    cb.title = "Uncheck to reopen task";
+    cb.addEventListener("change", () => toggleDone(t.docId, t.id, cb.checked));
+
+    const body = document.createElement("div");
+    body.className = "completed-body";
+
+    const meta = document.createElement("div");
+    meta.className = "completed-meta";
+
+    const num = document.createElement("span");
+    num.className = `task-num ${badgeClass(t.quad)}`;
+    num.textContent = `#${t.id}`;
+
+    const qPill = document.createElement("span");
+    qPill.className = `c-quad-pill cq-${t.quad.toLowerCase()}`;
+    qPill.textContent = t.quad;
+
+    meta.append(num, qPill);
+
+    const tsText = formatCompletedTime(t.completedAtMs);
+    if (tsText) {
+      const tm = document.createElement("span");
+      tm.className = "completed-time";
+      tm.textContent = tsText;
+      meta.appendChild(tm);
+    }
+
+    const txt = document.createElement("div");
+    txt.className = "completed-text";
+    txt.textContent = pendingTexts.has(t.docId) ? pendingTexts.get(t.docId) : t.text;
+
+    body.append(meta, txt);
+    card.append(cb, body);
+    listEl.appendChild(card);
   });
 }
 
@@ -947,6 +1137,7 @@ function renderBoard() {
       inp.addEventListener("input", () => {
         pendingTexts.set(t.docId, inp.value);
         inp.title = inp.value;
+        if (t.done) renderCompleted();
         scheduleTextSave(t.docId, t.id, inp.value);
       });
       inp.addEventListener("keydown", (ev) => {
@@ -995,6 +1186,8 @@ function renderBoard() {
       }
     });
   });
+
+  renderCompleted();
 }
 
 function scheduleTextSave(docId, numId, rawText) {
@@ -1067,10 +1260,11 @@ async function toggleDone(docId, numId, checked) {
   try {
     await updateDoc(doc(tasksCol, docId), {
       done: !!checked,
+      completedAt: checked ? Date.now() : null,
       updatedAt: serverTimestamp(),
       updatedBy: currentUser ? currentUser.email : ""
     });
-    setStatus(`Updated #${numId}`);
+    setStatus(checked ? `Completed #${numId}` : `Reopened #${numId}`);
   } catch (err) {
     setStatus(`Update failed: ${err.message}`, true);
   }
@@ -1259,12 +1453,16 @@ function startWorkspace(user) {
     snap.forEach(d => {
       const data = d.data();
       if (data && ["Q1", "Q2", "Q3", "Q4"].includes(data.quad)) {
+        const completedAtMs = typeof data.completedAt === "number"
+          ? data.completedAt
+          : (data.completedAt && typeof data.completedAt.toMillis === "function" ? data.completedAt.toMillis() : 0);
         loaded.push({
           docId: d.id,
           id: Number(data.id) || 0,
           quad: data.quad,
           text: String(data.text || ""),
           done: !!data.done,
+          completedAtMs,
           order: Number(data.order) || 0
         });
       }
